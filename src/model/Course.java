@@ -1,5 +1,49 @@
-package model; import java.util.*; public class Course { private String courseCode,title; private Department department; private int capacity; private List<String> prerequisites=new ArrayList<>();
- public Course(){} public Course(String c,String t,Department d,int cap,List<String> pre){courseCode=c;title=t;department=d;capacity=cap;prerequisites=new ArrayList<>(pre);} public boolean hasAvailableCapacity(int enrolled){return enrolled<capacity;} public boolean hasPrerequisite(String c){return prerequisites.contains(c);} public boolean hasAllPrerequisites(List<String> passed){return passed.containsAll(prerequisites);}
- public String getCourseCode(){return courseCode;} public void setCourseCode(String v){courseCode=v;} public String getTitle(){return title;} public void setTitle(String v){title=v;} public Department getDepartment(){return department;} public void setDepartment(Department v){department=v;} public int getCapacity(){return capacity;} public void setCapacity(int v){capacity=v;} public List<String> getPrerequisites(){return new ArrayList<>(prerequisites);} public void setPrerequisites(List<String> v){prerequisites=new ArrayList<>(v);}
- public String toFileString(){return courseCode+"|"+title+"|"+(department==null?"":department.getDepartmentId())+"|"+capacity+"|"+String.join(",",prerequisites);} public static Course fromFileString(String s){String[] a=s.split("\\|",-1);return new Course(a[0],a[1],null,Integer.parseInt(a[3]),a[4].isEmpty()?new ArrayList<>():Arrays.asList(a[4].split(",")));}
+package model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Course {
+
+    private final String code;
+    private String title;
+    private Department department;
+    private int capacity;
+    private List<String> prerequisites;   // codes of the required courses
+
+    public Course(String code, String title, Department department, int capacity, List<String> prerequisites) {
+        this.code = code;
+        this.title = title;
+        this.department = department;
+        this.capacity = capacity;
+        this.prerequisites = new ArrayList<>(prerequisites);
+    }
+
+    public boolean hasAvailableCapacity(int enrolled) {
+        return enrolled < capacity;
+    }
+
+    /** True if every prerequisite is in the list of passed courses. */
+    public boolean hasPrerequisites(List<String> passed) {
+        return passed.containsAll(prerequisites);
+    }
+
+    /** Copies the editable data of another course (the code stays the same). */
+    public void copyFrom(Course other) {
+        title = other.title;
+        department = other.department;
+        capacity = other.capacity;
+        prerequisites = other.getPrerequisites();
+    }
+
+    public String getCode() { return code; }
+    public String getTitle() { return title; }
+    public Department getDepartment() { return department; }
+    public int getCapacity() { return capacity; }
+    public List<String> getPrerequisites() { return new ArrayList<>(prerequisites); }
+
+    @Override
+    public String toString() {
+        return code + " - " + title;
+    }
 }

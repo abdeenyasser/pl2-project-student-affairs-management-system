@@ -1,1 +1,5 @@
-package model; public enum Role { ADMIN, INSTRUCTOR, STUDENT }
+package model;
+
+public enum Role {
+    ADMIN, INSTRUCTOR, STUDENT
+}

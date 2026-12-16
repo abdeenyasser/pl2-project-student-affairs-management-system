@@ -1,11 +1,28 @@
-# Student Affairs Management System — Java OOP Skeleton
+# Student Affairs Management System (Java OOP + Swing)
 
-Console-only starter based on the provided UML. Requires JDK 8+.
+## Run
+Needs JDK 8+. Run from the project root (the folder that contains `src` and `data`):
 
-Compile from project root:
-```bash
-javac -d out src/model/*.java src/io/*.java src/manager/*.java src/main/*.java
-java -cp out main.Main
-```
+    ./run.sh
 
-All managers share `io.FileManager`. Data paths are relative to the project root, e.g. `data/students.csv`. Records use `|` as the delimiter. Related object references (student, course, department, program) must be reconnected after loading by the integration code. `ProgramManager` is included for team separation; the UML also places program operations under `DepartmentManager`. Permission checks must be called by the relevant operations before final submission. The pass mark of 50 in `GradeManager` is a placeholder to confirm with your instructor.
+or by hand:
+
+    javac -d out src/model/*.java src/io/*.java src/manager/*.java src/gui/*.java src/main/*.java
+    java -cp out main.Main
+
+In IntelliJ / Eclipse: the working directory must be the project root, main class `main.Main`.
+
+## Accounts
+| Role       | Username | Password | Notes                        |
+|------------|----------|----------|------------------------------|
+| Admin      | admin    | Uni@2026 | change it in `data/users.csv` |
+| Instructor | ahmed    | 1234     | teaches CS101, CS201         |
+| Instructor | mona     | 1234     | teaches IS101                |
+| Student    | omar / sara / youssef | 1234 |                       |
+
+## Packages
+- `model`   : User (abstract) -> Admin / Instructor / Student, Department, Program, Course, Registration, Grade, Attendance, AcademicHistory
+- `manager` : the logic, one manager per entity
+- `io`      : FileManager - saves / loads everything in `data/*.csv` (fields separated by `|`)
+- `gui`     : Swing screens (a tab is shown only if the user has its permission)
+- `main`    : Main + AppData (holds the managers)

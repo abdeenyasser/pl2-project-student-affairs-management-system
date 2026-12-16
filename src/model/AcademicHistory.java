@@ -1,3 +1,29 @@
-package model; import java.util.*; public class AcademicHistory {private Student student; private List<Grade> grades=new ArrayList<>(); private List<Attendance> attendanceRecords=new ArrayList<>(); private double averageMark; public AcademicHistory(){} public AcademicHistory(Student s,List<Grade> g,List<Attendance> a){student=s;grades=new ArrayList<>(g);attendanceRecords=new ArrayList<>(a);averageMark=calculateAverageMark();}
- public Student getStudent(){return student;} public void setStudent(Student v){student=v;} public List<Grade> getGrades(){return new ArrayList<>(grades);} public void setGrades(List<Grade> v){grades=new ArrayList<>(v);} public List<Attendance> getAttendanceRecords(){return new ArrayList<>(attendanceRecords);} public void setAttendanceRecords(List<Attendance> v){attendanceRecords=new ArrayList<>(v);} public double getAverageMark(){return averageMark;} public double calculateAverageMark(){if(grades.isEmpty())return 0;double sum=0;for(Grade g:grades)sum+=g.getMarks();return sum/grades.size();}
- public String toFileString(){return (student==null?"":student.getUserId())+"|"+calculateAverageMark();} public static AcademicHistory fromFileString(String s){return new AcademicHistory();}}
+package model;
+
+import java.util.List;
+
+/** The grades and the attendance of one student (built by AttendanceManager). */
+public class AcademicHistory {
+
+    private final Student student;
+    private final List<Grade> grades;
+    private final List<Attendance> attendanceRecords;
+
+    public AcademicHistory(Student student, List<Grade> grades, List<Attendance> attendanceRecords) {
+        this.student = student;
+        this.grades = grades;
+        this.attendanceRecords = attendanceRecords;
+    }
+
+    public double getAverageMark() {
+        double sum = 0;
+        for (Grade g : grades) {
+            sum += g.getMark();
+        }
+        return grades.isEmpty() ? 0 : sum / grades.size();
+    }
+
+    public Student getStudent() { return student; }
+    public List<Grade> getGrades() { return grades; }
+    public List<Attendance> getAttendanceRecords() { return attendanceRecords; }
+}

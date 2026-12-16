@@ -1,3 +1,27 @@
-package model; import java.time.LocalDate; public class Attendance {private String attendanceId; private Student student; private Course course; private LocalDate date; private boolean present; public Attendance(){} public Attendance(String id,Student s,Course c,LocalDate d,boolean p){attendanceId=id;student=s;course=c;date=d;present=p;}
- public String getAttendanceId(){return attendanceId;} public void setAttendanceId(String v){attendanceId=v;} public Student getStudent(){return student;} public void setStudent(Student v){student=v;} public Course getCourse(){return course;} public void setCourse(Course v){course=v;} public LocalDate getDate(){return date;} public void setDate(LocalDate v){date=v;} public boolean isPresent(){return present;} public void setPresent(boolean v){present=v;}
- public String toFileString(){return attendanceId+"|"+(student==null?"":student.getUserId())+"|"+(course==null?"":course.getCourseCode())+"|"+date+"|"+present;} public static Attendance fromFileString(String s){String[] a=s.split("\\|",-1);return new Attendance(a[0],null,null,a[3].isEmpty()?null:LocalDate.parse(a[3]),Boolean.parseBoolean(a[4]));}}
+package model;
+
+import java.time.LocalDate;
+
+public class Attendance {
+
+    private final String id;
+    private final Student student;
+    private final Course course;
+    private final LocalDate date;
+    private boolean present;
+
+    public Attendance(String id, Student student, Course course, LocalDate date, boolean present) {
+        this.id = id;
+        this.student = student;
+        this.course = course;
+        this.date = date;
+        this.present = present;
+    }
+
+    public String getId() { return id; }
+    public Student getStudent() { return student; }
+    public Course getCourse() { return course; }
+    public LocalDate getDate() { return date; }
+    public boolean isPresent() { return present; }
+    public void setPresent(boolean present) { this.present = present; }
+}

@@ -1,1 +1,16 @@
-package main; import model.*; import manager.*; import io.FileManager; public class Main {public static void main(String[] args){FileManager fm=new FileManager();UserManager users=new UserManager(fm);new StudentManager(fm);new DepartmentManager(fm);new ProgramManager(fm);new CourseManager(fm);new RegistrationManager(fm);new GradeManager(fm);new AttendanceManager(fm);Admin admin=new Admin("A001","Admin","admin@example.com","01000000000","admin","admin123");users.addUser(admin);System.out.println("Student Affairs Management System - console skeleton");System.out.println("Admin added: "+users.findById("A001").getName());}}
+package main;
+
+import gui.LoginFrame;
+
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
+public class Main {
+
+    public static void main(String[] args) throws Exception {
+        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        AppData data = new AppData();
+        data.load();
+        SwingUtilities.invokeLater(() -> new LoginFrame(data).setVisible(true));
+    }
+}

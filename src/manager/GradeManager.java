@@ -1,1 +1,91 @@
-package manager; import io.FileManager; import model.*; import java.util.*; public class GradeManager {private List<Grade> grades=new ArrayList<>();private FileManager fm;public GradeManager(){this(new FileManager());}public GradeManager(FileManager f){fm=f;}public boolean addGrade(Grade g){if(g==null)return false;grades.add(g);return true;}public boolean updateGrade(Grade g){for(int i=0;i<grades.size();i++)if(grades.get(i).getGradeId().equals(g.getGradeId())){grades.set(i,g);return true;}return false;}public boolean deleteGrade(String id){return grades.removeIf(g->g.getGradeId().equals(id));}public List<Grade> getGradesByStudent(String id){List<Grade> r=new ArrayList<>();for(Grade g:grades)if(g.getStudent()!=null&&id.equals(g.getStudent().getUserId()))r.add(g);return r;}public List<Grade> getGradesByCourse(String code){List<Grade> r=new ArrayList<>();for(Grade g:grades)if(g.getCourse()!=null&&code.equals(g.getCourse().getCourseCode()))r.add(g);return r;}public List<String> getPassedCourseCodes(String id){List<String> r=new ArrayList<>();for(Grade g:getGradesByStudent(id))if(g.getMarks()>=50&&g.getCourse()!=null)r.add(g.getCourse().getCourseCode());return r;}public double calculateAverage(String id){return average(getGradesByStudent(id));}public double calculateCourseAverage(String code){return average(getGradesByCourse(code));}private double average(List<Grade> list){if(list.isEmpty())return 0;double sum=0;for(Grade g:list)sum+=g.getMarks();return sum/list.size();}public List<Grade> listGrades(){return new ArrayList<>(grades);}public void save(String p){List<String> l=new ArrayList<>();for(Grade g:grades)l.add(g.toFileString());fm.writeLines(p,l);}public void load(String p){grades.clear();for(String s:fm.readLines(p))if(!s.startsWith("#")&&!s.isEmpty())grades.add(Grade.fromFileString(s));}}
+package manager;
+
+import model.Course;
+import model.Grade;
+import model.Student;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class GradeManager {
+
+    private final List<Grade> grades = new ArrayList<>();
+
+    /** Adds a grade. Only one grade per student per course is allowed. */
+    public boolean addGrade(Grade g) {
+        return findGrade(g.getStudent().getId(), g.getCourse().getCode()) == null && grades.add(g);
+    }
+
+    public boolean updateGrade(String studentId, String courseCode, double newMark) {
+        Grade g = findGrade(studentId, courseCode);
+        if (g == null) {
+            return false;
+        }
+        g.setMark(newMark);
+        return true;
+    }
+
+    /** Used by the GUI: updates the grade if it exists, otherwise adds it. */
+    public void saveGrade(Student s, Course c, double mark) {
+        if (!updateGrade(s.getId(), c.getCode(), mark)) {
+            addGrade(new Grade(s.getId() + "-" + c.getCode(), s, c, mark));
+        }
+    }
+
+    public Grade findGrade(String studentId, String courseCode) {
+        for (Grade g : grades) {
+            if (g.getStudent().getId().equals(studentId) && g.getCourse().getCode().equals(courseCode)) {
+                return g;
+            }
+        }
+        return null;
+    }
+
+    public List<Grade> getGradesByStudent(String studentId) {
+        List<Grade> result = new ArrayList<>();
+        for (Grade g : grades) {
+            if (g.getStudent().getId().equals(studentId)) {
+                result.add(g);
+            }
+        }
+        return result;
+    }
+
+    public List<Grade> getGradesByCourse(String courseCode) {
+        List<Grade> result = new ArrayList<>();
+        for (Grade g : grades) {
+            if (g.getCourse().getCode().equals(courseCode)) {
+                result.add(g);
+            }
+        }
+        return result;
+    }
+
+    /** Codes of the courses the student has passed (used for the prerequisites). */
+    public List<String> getPassedCourseCodes(String studentId) {
+        List<String> codes = new ArrayList<>();
+        for (Grade g : getGradesByStudent(studentId)) {
+            if (g.isPassed()) {
+                codes.add(g.getCourse().getCode());
+            }
+        }
+        return codes;
+    }
+
+    public double calculateCourseAverage(String courseCode) {
+        List<Grade> list = getGradesByCourse(courseCode);
+        double sum = 0;
+        for (Grade g : list) {
+            sum += g.getMark();
+        }
+        return list.isEmpty() ? 0 : sum / list.size();
+    }
+
+    public void removeByStudent(String studentId) {
+        grades.removeIf(g -> g.getStudent().getId().equals(studentId));
+    }
+
+    public List<Grade> listGrades() {
+        return new ArrayList<>(grades);
+    }
+}

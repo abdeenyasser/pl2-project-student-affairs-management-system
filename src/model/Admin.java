@@ -1,5 +1,17 @@
-package model; import java.util.*; public class Admin extends User {
- public Admin(){role=Role.ADMIN;} public Admin(String id,String n,String e,String ph,String u,String p){super(id,n,e,ph,u,p,Role.ADMIN);}
- public List<String> getPermissions(){return Arrays.asList("STUDENT_MANAGEMENT","DEPARTMENT_MANAGEMENT","PROGRAM_MANAGEMENT","COURSE_MANAGEMENT","REPORTS","USER_MANAGEMENT");}
- public static Admin fromFileString(String s){String[] a=s.split("\\|",-1);return new Admin(a[0],a[1],a[2],a[3],a[4],a[5]);}
+package model;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class Admin extends User {
+
+    public Admin(String id, String name, String email, String phone, String username, String password) {
+        super(id, name, email, phone, username, password, Role.ADMIN);
+    }
+
+    @Override
+    public List<String> getPermissions() {
+        return Arrays.asList(MANAGE_STUDENTS, MANAGE_DEPARTMENTS, MANAGE_COURSES, REGISTER_COURSES,
+                VIEW_HISTORY, VIEW_REPORTS);
+    }
 }

@@ -1,3 +1,21 @@
-package model; public class Registration {private String registrationId,semester; private Student student; private Course course; public Registration(){} public Registration(String id,Student s,Course c,String sem){registrationId=id;student=s;course=c;semester=sem;}
- public String getRegistrationId(){return registrationId;} public void setRegistrationId(String v){registrationId=v;} public Student getStudent(){return student;} public void setStudent(Student v){student=v;} public Course getCourse(){return course;} public void setCourse(Course v){course=v;} public String getSemester(){return semester;} public void setSemester(String v){semester=v;}
- public String toFileString(){return registrationId+"|"+(student==null?"":student.getUserId())+"|"+(course==null?"":course.getCourseCode())+"|"+semester;} public static Registration fromFileString(String s){String[] a=s.split("\\|",-1);return new Registration(a[0],null,null,a[3]);}}
+package model;
+
+public class Registration {
+
+    private final String id;
+    private final Student student;
+    private final Course course;
+    private final String semester;
+
+    public Registration(String id, Student student, Course course, String semester) {
+        this.id = id;
+        this.student = student;
+        this.course = course;
+        this.semester = semester;
+    }
+
+    public String getId() { return id; }
+    public Student getStudent() { return student; }
+    public Course getCourse() { return course; }
+    public String getSemester() { return semester; }
+}

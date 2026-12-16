@@ -1,1 +1,71 @@
-package manager; import io.FileManager; import model.*; import java.util.*; public class CourseManager {private List<Course> courses=new ArrayList<>();private FileManager fm;public CourseManager(){this(new FileManager());}public CourseManager(FileManager f){fm=f;}public boolean addCourse(Course c){if(c==null||findByCode(c.getCourseCode())!=null)return false;return courses.add(c);}public boolean updateCourse(Course c){for(int i=0;i<courses.size();i++)if(courses.get(i).getCourseCode().equals(c.getCourseCode())){courses.set(i,c);return true;}return false;}public boolean deleteCourse(String id){return courses.removeIf(c->c.getCourseCode().equals(id));}public Course findByCode(String id){for(Course c:courses)if(c.getCourseCode().equals(id))return c;return null;}public List<Course> searchCourses(String q){List<Course> r=new ArrayList<>();for(Course c:courses)if(c.getTitle().toLowerCase().contains(q.toLowerCase())||c.getCourseCode().toLowerCase().contains(q.toLowerCase()))r.add(c);return r;}public List<Course> listCourses(){return new ArrayList<>(courses);}public List<Course> listCoursesByDepartment(String id){List<Course> r=new ArrayList<>();for(Course c:courses)if(c.getDepartment()!=null&&id.equals(c.getDepartment().getDepartmentId()))r.add(c);return r;}public void save(String p){List<String> l=new ArrayList<>();for(Course c:courses)l.add(c.toFileString());fm.writeLines(p,l);}public void load(String p){courses.clear();for(String s:fm.readLines(p))if(!s.startsWith("#")&&!s.isEmpty())courses.add(Course.fromFileString(s));}}
+package manager;
+
+import model.Course;
+import model.Instructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CourseManager {
+
+    private final List<Course> courses = new ArrayList<>();
+
+    public boolean addCourse(Course c) {
+        return findByCode(c.getCode()) == null && courses.add(c);
+    }
+
+    public boolean updateCourse(Course edited) {
+        Course stored = findByCode(edited.getCode());
+        if (stored == null) {
+            return false;
+        }
+        stored.copyFrom(edited);
+        return true;
+    }
+
+    public Course findByCode(String code) {
+        for (Course c : courses) {
+            if (c.getCode().equalsIgnoreCase(code)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /** Search by code or by part of the title. */
+    public List<Course> searchCourse(String keyword) {
+        String k = keyword.toLowerCase();
+        List<Course> result = new ArrayList<>();
+        for (Course c : courses) {
+            if (c.getCode().toLowerCase().contains(k) || c.getTitle().toLowerCase().contains(k)) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
+
+    public List<Course> listCourses() {
+        return new ArrayList<>(courses);
+    }
+
+    public List<Course> listCoursesByDepartment(String departmentId) {
+        List<Course> result = new ArrayList<>();
+        for (Course c : courses) {
+            if (c.getDepartment() != null && c.getDepartment().getId().equals(departmentId)) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
+
+    /** The courses taught by an instructor. */
+    public List<Course> listCoursesOf(Instructor instructor) {
+        List<Course> result = new ArrayList<>();
+        for (Course c : courses) {
+            if (instructor.getCourseCodes().contains(c.getCode())) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
+}

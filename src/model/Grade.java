@@ -1,3 +1,28 @@
-package model; public class Grade {private String gradeId; private Student student; private Course course; private double marks; public Grade(){} public Grade(String id,Student s,Course c,double m){gradeId=id;student=s;course=c;marks=m;}
- public String getGradeId(){return gradeId;} public void setGradeId(String v){gradeId=v;} public Student getStudent(){return student;} public void setStudent(Student v){student=v;} public Course getCourse(){return course;} public void setCourse(Course v){course=v;} public double getMarks(){return marks;} public void setMarks(double v){marks=v;}
- public String toFileString(){return gradeId+"|"+(student==null?"":student.getUserId())+"|"+(course==null?"":course.getCourseCode())+"|"+marks;} public static Grade fromFileString(String s){String[] a=s.split("\\|",-1);return new Grade(a[0],null,null,Double.parseDouble(a[3]));}}
+package model;
+
+public class Grade {
+
+    public static final double PASS_MARK = 50;
+
+    private final String id;
+    private final Student student;
+    private final Course course;
+    private double mark;
+
+    public Grade(String id, Student student, Course course, double mark) {
+        this.id = id;
+        this.student = student;
+        this.course = course;
+        this.mark = mark;
+    }
+
+    public boolean isPassed() {
+        return mark >= PASS_MARK;
+    }
+
+    public String getId() { return id; }
+    public Student getStudent() { return student; }
+    public Course getCourse() { return course; }
+    public double getMark() { return mark; }
+    public void setMark(double mark) { this.mark = mark; }
+}

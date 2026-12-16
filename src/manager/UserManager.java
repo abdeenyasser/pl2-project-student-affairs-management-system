@@ -1,2 +1,106 @@
-package manager; import io.FileManager; import model.*; import java.util.*; public class UserManager {private List<User> users=new ArrayList<>();private User currentUser;private FileManager fm;public UserManager(){this(new FileManager());}public UserManager(FileManager f){fm=f;}
- public boolean addUser(User x){if(x==null||findById(x.getUserId())!=null)return false;return users.add(x);} public boolean updateUser(User x){for(int i=0;i<users.size();i++)if(users.get(i).getUserId().equals(x.getUserId())){users.set(i,x);return true;}return false;}public boolean deleteUser(String id){return users.removeIf(x->x.getUserId().equals(id));}public User findById(String id){for(User x:users)if(x.getUserId().equals(id))return x;return null;}public List<User> listUsers(){return new ArrayList<>(users);}public User login(String u,String p){for(User x:users)if(x.login(u,p)){currentUser=x;return x;}return null;}public void logout(){if(currentUser!=null)currentUser.logout();currentUser=null;}public User getCurrentUser(){return currentUser;}public boolean checkPermission(User u,String p){return u!=null&&u.hasPermission(p);}public void save(String p){List<String> l=new ArrayList<>();for(User x:users)l.add(x.toFileString());fm.writeLines(p,l);}public void load(String p){users.clear();for(String s:fm.readLines(p))if(!s.startsWith("#")&&!s.isEmpty())users.add(User.fromFileString(s));}}
+package manager;
+
+import model.Instructor;
+import model.User;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Keeps ALL users (admins, instructors and students) and handles login / logout. */
+public class UserManager {
+
+    private final List<User> users = new ArrayList<>();
+    private User currentUser;
+
+    public User login(String username, String password) {
+        for (User u : users) {
+            if (u.login(username, password)) {
+                currentUser = u;
+                return u;
+            }
+        }
+        return null;
+    }
+
+    public void logout() {
+        currentUser = null;
+    }
+
+    public User getCurrentUser() {
+        return currentUser;
+    }
+
+    public boolean addUser(User user) {
+        if (findById(user.getId()) != null || findByUsername(user.getUsername()) != null) {
+            return false;   // ID and username must be unique
+        }
+        return users.add(user);
+    }
+
+    /** Copies the new data into the stored user that has the same ID. */
+    public boolean updateUser(User edited) {
+        User stored = findById(edited.getId());
+        User sameUsername = findByUsername(edited.getUsername());
+        if (stored == null || (sameUsername != null && sameUsername != stored)) {
+            return false;
+        }
+        stored.copyFrom(edited);
+        return true;
+    }
+
+    public boolean deleteUser(String id) {
+        return users.removeIf(u -> u.getId().equals(id));
+    }
+
+    public User findById(String id) {
+        for (User u : users) {
+            if (u.getId().equals(id)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    public User findByUsername(String username) {
+        for (User u : users) {
+            if (u.getUsername().equals(username)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    public List<User> listUsers() {
+        return new ArrayList<>(users);
+    }
+
+    public List<Instructor> listInstructors() {
+        List<Instructor> result = new ArrayList<>();
+        for (User u : users) {
+            if (u instanceof Instructor) {
+                result.add((Instructor) u);
+            }
+        }
+        return result;
+    }
+
+    /** The instructor who teaches the course, or null. */
+    public Instructor findInstructorOf(String courseCode) {
+        for (Instructor i : listInstructors()) {
+            if (i.getCourseCodes().contains(courseCode)) {
+                return i;
+            }
+        }
+        return null;
+    }
+
+    /** Makes the given instructor (or nobody, if null) the only one who teaches the course. */
+    public void assignCourse(String courseCode, Instructor instructor) {
+        for (Instructor i : listInstructors()) {
+            i.removeCourse(courseCode);
+        }
+        if (instructor != null) {
+            instructor.addCourse(courseCode);
+        }
+    }
+}

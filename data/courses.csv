@@ -1,1 +1,4 @@
-# courseCode|title|departmentId|capacity|prerequisiteCodes
+CS101|Programming 1|CS|30|
+CS201|Programming 2|CS|2|CS101
+IS101|Introduction to Information Systems|IS|30|
+dc101|data|IT|2|

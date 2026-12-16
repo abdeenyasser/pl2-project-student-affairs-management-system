@@ -1,1 +1,95 @@
-package manager; import io.FileManager; import model.*; import java.util.*; public class RegistrationManager {private List<Registration> registrations=new ArrayList<>();private FileManager fm;public RegistrationManager(){this(new FileManager());}public RegistrationManager(FileManager f){fm=f;}public boolean registerCourse(Student s,Course c,String sem){if(s==null||c==null||!validateCapacity(c)||isRegistered(s.getUserId(),c.getCourseCode()))return false;registrations.add(new Registration(s.getUserId()+"-"+c.getCourseCode()+"-"+sem,s,c,sem));return true;}public boolean dropCourse(String sid,String code){return registrations.removeIf(r->r.getStudent()!=null&&r.getCourse()!=null&&sid.equals(r.getStudent().getUserId())&&code.equals(r.getCourse().getCourseCode()));}public boolean validatePrerequisites(Course c,List<String> passed){return c!=null&&c.hasAllPrerequisites(passed);}public boolean validateCapacity(Course c){return c!=null&&c.hasAvailableCapacity(countEnrolled(c.getCourseCode()));}public int countEnrolled(String code){int n=0;for(Registration r:registrations)if(r.getCourse()!=null&&code.equals(r.getCourse().getCourseCode()))n++;return n;}public boolean isRegistered(String sid,String code){for(Registration r:registrations)if(r.getStudent()!=null&&r.getCourse()!=null&&sid.equals(r.getStudent().getUserId())&&code.equals(r.getCourse().getCourseCode()))return true;return false;}public List<Registration> getStudentCourses(String id){List<Registration> r=new ArrayList<>();for(Registration x:registrations)if(x.getStudent()!=null&&id.equals(x.getStudent().getUserId()))r.add(x);return r;}public List<Registration> listRegistrations(){return new ArrayList<>(registrations);}public void save(String p){List<String> l=new ArrayList<>();for(Registration x:registrations)l.add(x.toFileString());fm.writeLines(p,l);}public void load(String p){registrations.clear();for(String s:fm.readLines(p))if(!s.startsWith("#")&&!s.isEmpty())registrations.add(Registration.fromFileString(s));}}
+package manager;
+
+import model.Course;
+import model.Registration;
+import model.Student;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RegistrationManager {
+
+    /** Returned by registerCourse() when everything is fine. */
+    public static final String OK = "OK";
+
+    private final List<Registration> registrations = new ArrayList<>();
+    private final GradeManager gradeManager;   // needed to know which courses the student passed
+
+    public RegistrationManager(GradeManager gradeManager) {
+        this.gradeManager = gradeManager;
+    }
+
+    /** Returns OK, or a message that explains why the registration was refused. */
+    public String registerCourse(Student student, Course course, String semester) {
+        if (student == null || course == null || semester.isEmpty()) {
+            return "Please choose a student and a course, and enter the semester.";
+        }
+        if (isRegistered(student.getId(), course.getCode())) {
+            return "The student is already registered in this course.";
+        }
+        if (!validatePrerequisites(student, course)) {
+            return "Prerequisites not completed: " + String.join(", ", course.getPrerequisites());
+        }
+        if (!validateCapacity(course)) {
+            return "The course is full (capacity " + course.getCapacity() + ").";
+        }
+        registrations.add(new Registration(student.getId() + "-" + course.getCode() + "-" + semester,
+                student, course, semester));
+        return OK;
+    }
+
+    public boolean dropCourse(String studentId, String courseCode) {
+        return registrations.removeIf(r -> r.getStudent().getId().equals(studentId)
+                && r.getCourse().getCode().equals(courseCode));
+    }
+
+    public boolean validatePrerequisites(Student student, Course course) {
+        return course.hasPrerequisites(gradeManager.getPassedCourseCodes(student.getId()));
+    }
+
+    public boolean validateCapacity(Course course) {
+        return course.hasAvailableCapacity(getCourseRegistrations(course.getCode()).size());
+    }
+
+    public boolean isRegistered(String studentId, String courseCode) {
+        for (Registration r : getStudentCourses(studentId)) {
+            if (r.getCourse().getCode().equals(courseCode)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<Registration> getStudentCourses(String studentId) {
+        List<Registration> result = new ArrayList<>();
+        for (Registration r : registrations) {
+            if (r.getStudent().getId().equals(studentId)) {
+                result.add(r);
+            }
+        }
+        return result;
+    }
+
+    public List<Registration> getCourseRegistrations(String courseCode) {
+        List<Registration> result = new ArrayList<>();
+        for (Registration r : registrations) {
+            if (r.getCourse().getCode().equals(courseCode)) {
+                result.add(r);
+            }
+        }
+        return result;
+    }
+
+    /** Used only when loading from the file (no validation). */
+    public void addLoaded(Registration r) {
+        registrations.add(r);
+    }
+
+    public void removeByStudent(String studentId) {
+        registrations.removeIf(r -> r.getStudent().getId().equals(studentId));
+    }
+
+    public List<Registration> listRegistrations() {
+        return new ArrayList<>(registrations);
+    }
+}

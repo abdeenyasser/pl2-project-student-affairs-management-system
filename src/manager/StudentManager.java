@@ -1,2 +1,84 @@
-package manager; import io.FileManager; import model.*; import java.util.*; public class StudentManager {private List<Student> students=new ArrayList<>();private FileManager fm;public StudentManager(){this(new FileManager());}public StudentManager(FileManager f){fm=f;}
- public boolean addStudent(Student s){if(s==null||findById(s.getUserId())!=null)return false;return students.add(s);}public boolean updateStudent(Student s){for(int i=0;i<students.size();i++)if(students.get(i).getUserId().equals(s.getUserId())){students.set(i,s);return true;}return false;}public boolean deleteStudent(String id){return students.removeIf(s->s.getUserId().equals(id));}public Student findById(String id){for(Student s:students)if(s.getUserId().equals(id))return s;return null;}public List<Student> findByName(String q){List<Student> r=new ArrayList<>();for(Student s:students)if(s.getName()!=null&&s.getName().toLowerCase().contains(q.toLowerCase()))r.add(s);return r;}public List<Student> listStudents(){return new ArrayList<>(students);}public List<Student> filterByLevel(int level){List<Student> r=new ArrayList<>();for(Student s:students)if(s.getLevel()==level)r.add(s);return r;}public List<Student> filterByDepartment(String id){List<Student> r=new ArrayList<>();for(Student s:students)if(s.getDepartment()!=null&&id.equals(s.getDepartment().getDepartmentId()))r.add(s);return r;}public List<Student> filterByProgram(String id){List<Student> r=new ArrayList<>();for(Student s:students)if(s.getProgram()!=null&&id.equals(s.getProgram().getProgramId()))r.add(s);return r;}public void save(String p){List<String> l=new ArrayList<>();for(Student s:students)l.add(s.toFileString());fm.writeLines(p,l);}public void load(String p){students.clear();for(String s:fm.readLines(p))if(!s.startsWith("#")&&!s.isEmpty())students.add(Student.fromFileString(s));}}
+package manager;
+
+import model.Student;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class StudentManager {
+
+    private final List<Student> students = new ArrayList<>();
+    private final UserManager userManager;   // students are also users (they can log in)
+
+    public StudentManager(UserManager userManager) {
+        this.userManager = userManager;
+    }
+
+    public boolean addStudent(Student s) {
+        return userManager.addUser(s) && students.add(s);   // addUser checks the unique ID / username
+    }
+
+    public boolean updateStudent(Student edited) {
+        return userManager.updateUser(edited);   // the same object is stored in both lists
+    }
+
+    public boolean deleteStudent(String id) {
+        userManager.deleteUser(id);
+        return students.removeIf(s -> s.getId().equals(id));
+    }
+
+    public Student findById(String id) {
+        for (Student s : students) {
+            if (s.getId().equals(id)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    /** Search by ID or by part of the name. */
+    public List<Student> searchByName(String query) {
+        String q = query.toLowerCase();
+        List<Student> result = new ArrayList<>();
+        for (Student s : students) {
+            if (s.getName().toLowerCase().contains(q) || s.getId().toLowerCase().contains(q)) {
+                result.add(s);
+            }
+        }
+        return result;
+    }
+
+    public List<Student> listStudents() {
+        return new ArrayList<>(students);
+    }
+
+    public List<Student> filterByLevel(int level) {
+        List<Student> result = new ArrayList<>();
+        for (Student s : students) {
+            if (s.getLevel() == level) {
+                result.add(s);
+            }
+        }
+        return result;
+    }
+
+    public List<Student> filterByDepartment(String departmentId) {
+        List<Student> result = new ArrayList<>();
+        for (Student s : students) {
+            if (s.getDepartment() != null && s.getDepartment().getId().equals(departmentId)) {
+                result.add(s);
+            }
+        }
+        return result;
+    }
+
+    public List<Student> filterByProgram(String programId) {
+        List<Student> result = new ArrayList<>();
+        for (Student s : students) {
+            if (s.getProgram() != null && s.getProgram().getId().equals(programId)) {
+                result.add(s);
+            }
+        }
+        return result;
+    }
+}
