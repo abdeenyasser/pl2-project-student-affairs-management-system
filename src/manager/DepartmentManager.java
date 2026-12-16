@@ -6,7 +6,7 @@ import model.Program;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Manages departments and the programs inside them. */
+
 public class DepartmentManager {
 
     private final List<Department> departments = new ArrayList<>();
@@ -44,7 +44,7 @@ public class DepartmentManager {
     public boolean addProgram(String departmentId, Program p) {
         Department d = findDepartmentById(departmentId);
         if (d == null || findProgramById(p.getId()) != null) {
-            return false;   // program IDs are unique in the whole system
+            return false;   
         }
         d.addProgram(p);
         return true;

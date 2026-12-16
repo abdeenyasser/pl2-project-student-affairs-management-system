@@ -14,16 +14,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Saves and loads everything in text files inside the "data" folder.
- * One line = one record, the fields are separated by "|".
- * Related objects are saved as IDs, and the load methods reconnect them to the real objects.
- */
+
 public class FileManager {
 
     private static final String FOLDER = "data";
 
-    // ---------- helpers ----------
+    
     private List<String[]> read(String file) {
         List<String[]> rows = new ArrayList<>();
         Path path = Paths.get(FOLDER, file);
@@ -31,7 +27,7 @@ public class FileManager {
             if (Files.exists(path)) {
                 for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
                     if (!line.trim().isEmpty() && !line.startsWith("#")) {
-                        rows.add(line.split("\\|", -1));   // -1 keeps the empty fields
+                        rows.add(line.split("\\|", -1));  
                     }
                 }
             }
@@ -50,7 +46,7 @@ public class FileManager {
         }
     }
 
-    /** Joins the fields of one record with "|". */
+    
     private String line(Object... fields) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < fields.length; i++) {

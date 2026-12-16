@@ -8,18 +8,18 @@ import java.util.List;
 public class StudentManager {
 
     private final List<Student> students = new ArrayList<>();
-    private final UserManager userManager;   // students are also users (they can log in)
+    private final UserManager userManager;   
 
     public StudentManager(UserManager userManager) {
         this.userManager = userManager;
     }
 
     public boolean addStudent(Student s) {
-        return userManager.addUser(s) && students.add(s);   // addUser checks the unique ID / username
+        return userManager.addUser(s) && students.add(s);   
     }
 
     public boolean updateStudent(Student edited) {
-        return userManager.updateUser(edited);   // the same object is stored in both lists
+        return userManager.updateUser(edited);   
     }
 
     public boolean deleteStudent(String id) {
@@ -36,7 +36,7 @@ public class StudentManager {
         return null;
     }
 
-    /** Search by ID or by part of the name. */
+    
     public List<Student> searchByName(String query) {
         String q = query.toLowerCase();
         List<Student> result = new ArrayList<>();

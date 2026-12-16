@@ -2,7 +2,7 @@ package model;
 
 import java.util.List;
 
-/** The grades and the attendance of one student (built by AttendanceManager). */
+
 public class AcademicHistory {
 
     private final Student student;

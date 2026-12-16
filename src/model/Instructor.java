@@ -6,7 +6,7 @@ import java.util.List;
 
 public class Instructor extends User {
 
-    private final List<String> courseCodes;   // the courses he teaches
+    private final List<String> courseCodes;   
 
     public Instructor(String id, String name, String email, String phone, String username, String password,
                       List<String> courseCodes) {

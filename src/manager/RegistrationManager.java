@@ -9,17 +9,17 @@ import java.util.List;
 
 public class RegistrationManager {
 
-    /** Returned by registerCourse() when everything is fine. */
+    
     public static final String OK = "OK";
 
     private final List<Registration> registrations = new ArrayList<>();
-    private final GradeManager gradeManager;   // needed to know which courses the student passed
+    private final GradeManager gradeManager;   
 
     public RegistrationManager(GradeManager gradeManager) {
         this.gradeManager = gradeManager;
     }
 
-    /** Returns OK, or a message that explains why the registration was refused. */
+    
     public String registerCourse(Student student, Course course, String semester) {
         if (student == null || course == null || semester.isEmpty()) {
             return "Please choose a student and a course, and enter the semester.";
@@ -80,7 +80,7 @@ public class RegistrationManager {
         return result;
     }
 
-    /** Used only when loading from the file (no validation). */
+
     public void addLoaded(Registration r) {
         registrations.add(r);
     }

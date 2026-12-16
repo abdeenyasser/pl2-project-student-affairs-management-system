@@ -3,7 +3,6 @@ package main;
 import io.FileManager;
 import manager.*;
 
-/** Holds all the managers in one place so the GUI can share them, and loads / saves the files. */
 public class AppData {
 
     private final FileManager files = new FileManager();
@@ -15,7 +14,7 @@ public class AppData {
     public final RegistrationManager registrations = new RegistrationManager(grades);
     public final AttendanceManager attendance = new AttendanceManager(grades);
 
-    /** The order matters: an object must be loaded before the objects that point to it. */
+    
     public void load() {
         files.loadDepartments(departments);
         files.loadUsers(users);

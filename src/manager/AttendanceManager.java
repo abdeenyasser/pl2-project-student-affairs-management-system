@@ -12,13 +12,13 @@ import java.util.List;
 public class AttendanceManager {
 
     private final List<Attendance> records = new ArrayList<>();
-    private final GradeManager gradeManager;   // needed to build the academic history
+    private final GradeManager gradeManager;   
 
     public AttendanceManager(GradeManager gradeManager) {
         this.gradeManager = gradeManager;
     }
 
-    /** Saves the attendance of one student on one date (replaces the old record of that day). */
+    
     public void recordAttendance(Student student, Course course, LocalDate date, boolean present) {
         Attendance old = find(student.getId(), course.getCode(), date);
         if (old != null) {
@@ -59,7 +59,7 @@ public class AttendanceManager {
         return result;
     }
 
-    /** Percentage (0-100) of the classes of a course that the student attended. */
+    
     public double getStudentAttendancePercent(String studentId, String courseCode) {
         List<Attendance> list = new ArrayList<>();
         for (Attendance a : getAttendanceByStudent(studentId)) {
@@ -70,7 +70,7 @@ public class AttendanceManager {
         return percent(list);
     }
 
-    /** Overall attendance percentage of a course. */
+   
     public double getCourseAttendanceSummary(String courseCode) {
         return percent(getAttendanceByCourse(courseCode));
     }
@@ -90,7 +90,7 @@ public class AttendanceManager {
                 getAttendanceByStudent(student.getId()));
     }
 
-    /** Used only when loading from the file. */
+   
     public void addLoaded(Attendance a) {
         records.add(a);
     }

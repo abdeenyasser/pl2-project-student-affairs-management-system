@@ -9,7 +9,7 @@ public class Course {
     private String title;
     private Department department;
     private int capacity;
-    private List<String> prerequisites;   // codes of the required courses
+    private List<String> prerequisites;   
 
     public Course(String code, String title, Department department, int capacity, List<String> prerequisites) {
         this.code = code;
@@ -23,12 +23,11 @@ public class Course {
         return enrolled < capacity;
     }
 
-    /** True if every prerequisite is in the list of passed courses. */
     public boolean hasPrerequisites(List<String> passed) {
         return passed.containsAll(prerequisites);
     }
 
-    /** Copies the editable data of another course (the code stays the same). */
+    
     public void copyFrom(Course other) {
         title = other.title;
         department = other.department;

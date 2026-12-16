@@ -32,7 +32,7 @@ public class CourseManager {
         return null;
     }
 
-    /** Search by code or by part of the title. */
+   
     public List<Course> searchCourse(String keyword) {
         String k = keyword.toLowerCase();
         List<Course> result = new ArrayList<>();
@@ -58,7 +58,7 @@ public class CourseManager {
         return result;
     }
 
-    /** The courses taught by an instructor. */
+  
     public List<Course> listCoursesOf(Instructor instructor) {
         List<Course> result = new ArrayList<>();
         for (Course c : courses) {

@@ -7,7 +7,7 @@ public class Department {
 
     private final String id;
     private String name;
-    private final List<Program> programs = new ArrayList<>();   // a department contains programs
+    private final List<Program> programs = new ArrayList<>();  
 
     public Department(String id, String name) {
         this.id = id;

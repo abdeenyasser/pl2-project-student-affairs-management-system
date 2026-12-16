@@ -11,7 +11,7 @@ public class GradeManager {
 
     private final List<Grade> grades = new ArrayList<>();
 
-    /** Adds a grade. Only one grade per student per course is allowed. */
+   
     public boolean addGrade(Grade g) {
         return findGrade(g.getStudent().getId(), g.getCourse().getCode()) == null && grades.add(g);
     }
@@ -25,7 +25,6 @@ public class GradeManager {
         return true;
     }
 
-    /** Used by the GUI: updates the grade if it exists, otherwise adds it. */
     public void saveGrade(Student s, Course c, double mark) {
         if (!updateGrade(s.getId(), c.getCode(), mark)) {
             addGrade(new Grade(s.getId() + "-" + c.getCode(), s, c, mark));
@@ -61,7 +60,7 @@ public class GradeManager {
         return result;
     }
 
-    /** Codes of the courses the student has passed (used for the prerequisites). */
+    
     public List<String> getPassedCourseCodes(String studentId) {
         List<String> codes = new ArrayList<>();
         for (Grade g : getGradesByStudent(studentId)) {
